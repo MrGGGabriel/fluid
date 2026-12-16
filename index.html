@@ -342,25 +342,30 @@
                     <div class="preview-root min-h-full flex flex-col">
 
                         <!-- Template Header Nav -->
-                        <nav class="p-6 flex items-center justify-between border-b border-slate-200/50">
+                        <nav class="pv-nav relative flex items-center justify-between gap-4 border-b border-slate-200/50">
                             <div class="flex items-center gap-2 font-bold text-lg">
                                 <div class="w-8 h-8 rounded-lg preview-bg-primary flex items-center justify-center text-white">
                                     <i class="fa-solid fa-bolt text-sm"></i>
                                 </div>
                                 <span class="tracking-tight">AcmeApp</span>
                             </div>
-                            <div class="hidden sm:flex items-center gap-6 text-sm font-semibold opacity-80">
+                            <div id="pv-menu" class="pv-links items-center gap-6 text-sm font-semibold">
                                 <a href="#">Fonctionnalités</a>
                                 <a href="#">Tarifs</a>
                                 <a href="#">Avis</a>
                             </div>
-                            <button class="preview-btn-primary px-4 py-2 rounded-lg text-xs font-semibold shadow transition">
-                                Essai Gratuit
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button class="pv-cta preview-btn-primary px-4 py-2 rounded-lg text-xs font-semibold shadow transition">
+                                    Essai Gratuit
+                                </button>
+                                <button id="pv-burger" class="pv-burger w-10 h-10 rounded-lg border border-slate-200 items-center justify-center" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="pv-menu">
+                                    <i class="fa-solid fa-bars"></i>
+                                </button>
+                            </div>
                         </nav>
 
                         <!-- Hero Section -->
-                        <header class="preview-hero p-8 md:p-14 border-b">
+                        <header class="preview-hero pv-pad pv-pad-hero border-b">
                             <div class="max-w-3xl space-y-5">
                                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold preview-badge">
                                     <i class="fa-solid fa-sparkles"></i> Solution Design System SaaS v2.0
@@ -383,13 +388,13 @@
                         </header>
 
                         <!-- Features Section (Responsive Grid via Container Queries) -->
-                        <section class="p-8 md:p-12 space-y-8 border-b border-slate-200/60">
+                        <section class="pv-pad space-y-8 border-b border-slate-200/60">
                             <div>
                                 <h2 class="preview-h2 font-bold mb-2">Fonctionnalités Clés</h2>
                                 <p class="preview-body text-slate-600">Tout ce dont vous avez besoin pour concevoir votre système de design sans effort.</p>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="pv-grid grid gap-6">
                                 <div class="p-6 rounded-2xl border border-slate-200 bg-white/50 space-y-3 shadow-sm">
                                     <div class="w-10 h-10 rounded-xl preview-bg-primary/10 text-indigo-600 flex items-center justify-center text-lg">
                                         <i class="fa-solid fa-text-height"></i>
@@ -417,13 +422,13 @@
                         </section>
 
                         <!-- Pricing Cards Section -->
-                        <section class="p-8 md:p-12 space-y-8 border-b border-slate-200/60">
+                        <section class="pv-pad space-y-8 border-b border-slate-200/60">
                             <div class="text-center max-w-xl mx-auto space-y-2">
                                 <h2 class="preview-h2 font-bold">Offres & Tarification</h2>
                                 <p class="preview-body text-slate-600">Des tarifs simples et transparents pour tous vos projets.</p>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="pv-grid grid gap-6">
                                 <!-- Starter Card -->
                                 <div class="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between space-y-6">
                                     <div class="space-y-4">
@@ -432,7 +437,7 @@
                                         <p class="preview-body text-slate-600">Pour les projets personnels et freelances indépendants.</p>
                                         <ul class="space-y-2 text-xs opacity-90 pt-2">
                                             <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Échelle typographique fluide</li>
-                                            <li class="flex items-center gap-2"><li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Export Tokens CSS</li>
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Export Tokens CSS</li>
                                         </ul>
                                     </div>
                                     <button class="preview-btn-secondary w-full py-2.5 rounded-xl font-semibold text-xs border">Commencer Gratuitement</button>
@@ -471,7 +476,7 @@
                         </section>
 
                         <!-- Footer -->
-                        <footer class="p-8 text-center text-xs opacity-70 mt-auto border-t border-slate-200/60">
+                        <footer class="pv-pad text-center text-xs opacity-70 mt-auto border-t border-slate-200/60">
                             Design System Studio &copy; Tout droit réservé.
                         </footer>
 

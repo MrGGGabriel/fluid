@@ -91,6 +91,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Menu burger de la preview (visible sous 768px de largeur de cadre)
+    const pvBurger = document.getElementById('pv-burger');
+    const pvMenu = document.getElementById('pv-menu');
+    function setPreviewMenu(open) {
+        pvMenu.classList.toggle('is-open', open);
+        pvBurger.setAttribute('aria-expanded', String(open));
+        pvBurger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+        pvBurger.innerHTML = `<i class="fa-solid ${open ? 'fa-xmark' : 'fa-bars'}"></i>`;
+    }
+    pvBurger.addEventListener('click', () => setPreviewMenu(!pvMenu.classList.contains('is-open')));
+    pvMenu.addEventListener('click', (e) => {
+        if (e.target.closest('a')) { e.preventDefault(); setPreviewMenu(false); }
+    });
+    viewButtons.forEach(btn => btn.addEventListener('click', () => setPreviewMenu(false)));
+
     // Local Font Upload Handlers (FontFace API)
     headingFileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -260,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ----------------------------------------------------------------- */
         const injectedStyle = `
             .preview-root {
+                --pv-bg: ${cBg};
                 font-family: '${bodyFont}', system-ui, sans-serif;
                 font-weight: ${bodyWeight};
                 background-color: ${cBg};
