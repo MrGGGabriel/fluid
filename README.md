@@ -6,7 +6,11 @@ Pensé pour les graphistes, webdesigners et intégrateurs qui veulent une échel
 
 ## Fonctionnalités
 
-- **Polices** : recherche dans le catalogue Google Fonts (~1 900 familles), choix de la graisse, ou import d'une police locale (`.ttf`, `.otf`, `.woff`, `.woff2`) pour les titres et le texte courant.
+- **Polices** : pour les titres et le texte courant, au choix :
+  - **Google Fonts** (~1 950 familles) ou **Fontshare** (100 familles, gratuites en usage commercial) ;
+  - filtres par catégorie (Sans, Serif, Slab, Display, Script, Mono) puis par sous-classe (géométrique, grotesque, néo-grotesque, humaniste, garalde, didone, gothique/blackletter…) ;
+  - recherche dès 3 lettres, avec aperçu de chaque police dans sa propre fonte ;
+  - ou import d'une police locale (`.ttf`, `.otf`, `.woff`, `.woff2`).
 - **Échelle fluide** : viewport min/max, taille de base min/max, ratio d'échelle mobile et desktop. Calcul automatique des tailles H1 → Small.
 - **Clamps** : chaque niveau affiche sa formule `clamp()` en `rem` + `vw`, copiable en un clic.
 - **Couleurs** : 5 couleurs système (primary, secondary, accent, text, background) avec pastille + champ HEX synchronisés, et 5 presets.
@@ -44,12 +48,27 @@ h1 { font-size: var(--font-size-h1); }
 ## Structure
 
 ```
-index.html             Interface et maquette de preview
-css/fluid_v1.css       Scrollbars
-js/fluid_v1.js         Calculs clamp(), couleurs, preview, export
-js/font-picker.js      Recherche et chargement à la volée des Google Fonts
-js/google-fonts.js     Catalogue Google Fonts (famille, catégorie, graisses)
-js/tailwind.config.js  Configuration Tailwind (CDN)
+index.html               Interface et maquette de preview
+css/fluid_v1.css         Scrollbars et responsive de la preview (container queries)
+js/fluid_v1.js           Calculs clamp(), couleurs, preview, export
+js/font-picker.js        Sélecteur de polices Google / Fontshare / local
+js/google-fonts.js       Catalogue Google Fonts (généré)
+js/fontshare-fonts.js    Catalogue Fontshare (généré)
+js/tailwind.config.js    Configuration Tailwind (CDN)
+tools/build_catalogs.py  Régénère les deux catalogues
+```
+
+## Classement des polices
+
+- **Google Fonts** : sous-classes issues des [tags officiels de Google](https://github.com/google/fonts/tree/main/tags/all) (ceux qui alimentent les filtres de fonts.google.com), retenus à partir d'un score de 50/100. ~87 % du catalogue est classé.
+- **Fontshare** : l'API ne fournit qu'une catégorie générale ; les sous-classes sont attribuées à la main dans `tools/build_catalogs.py`.
+
+Pour mettre les catalogues à jour :
+
+```bash
+curl -sL https://raw.githubusercontent.com/google/fonts/main/tags/all/families.csv -o families.csv
+curl -s "https://api.fontshare.com/v2/fonts?limit=200" -o fontshare.json
+python3 tools/build_catalogs.py families.csv fontshare.json
 ```
 
 ## Feuille de route

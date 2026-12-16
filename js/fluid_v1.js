@@ -10,12 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // DOM Elements
-    const headingFontSelect = document.getElementById('heading-font-select');
     const headingWeightSelect = document.getElementById('heading-weight-select');
     const headingFileInput = document.getElementById('heading-file-input');
     const headingFileName = document.getElementById('heading-file-name');
 
-    const bodyFontSelect = document.getElementById('body-font-select');
     const bodyWeightSelect = document.getElementById('body-weight-select');
     const bodyFileInput = document.getElementById('body-file-input');
     const bodyFileName = document.getElementById('body-file-name');
@@ -106,78 +104,66 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     viewButtons.forEach(btn => btn.addEventListener('click', () => setPreviewMenu(false)));
 
-    // Local Font Upload Handlers (FontFace API)
-    headingFileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const font = new FontFace('CustomHeadingFont', event.target.result);
-                font.load().then((loadedFont) => {
-                    document.fonts.add(loadedFont);
-                    customHeadingFontName = 'CustomHeadingFont';
-                    headingFileName.classList.remove('hidden');
-                    generateSystem();
-                });
-            };
-            reader.readAsArrayBuffer(file);
-        }
-    });
-
-    bodyFileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const font = new FontFace('CustomBodyFont', event.target.result);
-                font.load().then((loadedFont) => {
-                    document.fonts.add(loadedFont);
-                    customBodyFontName = 'CustomBodyFont';
-                    bodyFileName.classList.remove('hidden');
-                    generateSystem();
-                });
-            };
-            reader.readAsArrayBuffer(file);
-        }
-    });
-
-    // Google Fonts search (js/font-picker.js)
+    // Font pickers: Google / Fontshare / local file (js/font-picker.js)
     const WEIGHT_NAMES = {
         100: 'Thin', 200: 'ExtraLight', 300: 'Light', 400: 'Regular', 500: 'Medium',
         600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold', 900: 'Black'
     };
+    const ALL_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
 
     // Keep only the weights the font offers; keep the current one, else the closest.
-    function setWeightOptions(select, font) {
-        if (!font) return;
-        const current = Number(select.value);
-        const closest = font.weights.reduce((a, b) => Math.abs(b - current) < Math.abs(a - current) ? b : a);
-        select.innerHTML = font.weights
+    function setWeightOptions(select, weights) {
+        const list = weights && weights.length ? weights : [400];
+        const current = Number(select.value) || 400;
+        const closest = list.reduce((a, b) => Math.abs(b - current) < Math.abs(a - current) ? b : a);
+        select.innerHTML = list
             .map(w => `<option value="${w}"${w === closest ? ' selected' : ''}>${w} - ${WEIGHT_NAMES[w] || w}</option>`)
             .join('');
     }
 
-    function setupFontPicker(prefix, valueInput, weightSelect, fileInput, fileNameLabel, clearCustomFont) {
-        FontPicker.create({
-            input: document.getElementById(`${prefix}-font-search`),
-            list: document.getElementById(`${prefix}-font-results`),
-            value: valueInput,
+    // Family name for an uploaded file: its file name, without extension or quotes.
+    const localFamilyName = (file) =>
+        file.name.replace(/\.[^.]+$/, '').replace(/['"\\;{}<>]/g, '').trim() || 'Police locale';
+
+    function setupFontPicker(prefix, initial, weightSelect, fileInput, fileNameLabel, setCustomFont) {
+        const picker = FontPicker.create({
+            prefix,
+            initial: { source: 'google', name: initial },
             onSelect: (font) => {
-                // A Google font replaces a previously uploaded local font
-                clearCustomFont();
+                // A catalogue font replaces a previously uploaded local font
+                setCustomFont(null);
                 fileInput.value = '';
                 fileNameLabel.classList.add('hidden');
-                setWeightOptions(weightSelect, font);
+                setWeightOptions(weightSelect, font.weights);
                 generateSystem();
             }
         });
-        setWeightOptions(weightSelect, FontPicker.get(valueInput.value));
+        setWeightOptions(weightSelect, picker.font.weights);
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const family = localFamilyName(file);
+            file.arrayBuffer()
+                .then(buffer => new FontFace(family, buffer).load())
+                .then(loadedFont => {
+                    document.fonts.add(loadedFont);
+                    setCustomFont(family);
+                    fileNameLabel.textContent = `${family} ✓`;
+                    fileNameLabel.classList.remove('hidden');
+                    picker.showLocal(family);
+                    setWeightOptions(weightSelect, ALL_WEIGHTS);
+                    generateSystem();
+                })
+                .catch(() => showToast('Fichier de police illisible.'));
+        });
+        return picker;
     }
 
-    setupFontPicker('heading', headingFontSelect, headingWeightSelect, headingFileInput, headingFileName,
-        () => { customHeadingFontName = null; });
-    setupFontPicker('body', bodyFontSelect, bodyWeightSelect, bodyFileInput, bodyFileName,
-        () => { customBodyFontName = null; });
+    const headingPicker = setupFontPicker('heading', 'Plus Jakarta Sans', headingWeightSelect, headingFileInput, headingFileName,
+        (name) => { customHeadingFontName = name; });
+    const bodyPicker = setupFontPicker('body', 'Inter', bodyWeightSelect, bodyFileInput, bodyFileName,
+        (name) => { customBodyFontName = name; });
 
     // Bidirectional Color Synchronization (Picker <-> Text Input)
     colors.forEach(c => {
@@ -231,9 +217,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Core Engine: Calculates formulas, renders preview, updates list
     function generateSystem() {
-        const headingFont = customHeadingFontName || headingFontSelect.value;
+        const headingFont = customHeadingFontName || headingPicker.font.name;
+        const headingStack = `'${headingFont}', ${customHeadingFontName ? 'system-ui, sans-serif' : FontPicker.genericFamily(headingPicker.font)}`;
         const headingWeight = headingWeightSelect.value;
-        const bodyFont = customBodyFontName || bodyFontSelect.value;
+        const bodyFont = customBodyFontName || bodyPicker.font.name;
+        const bodyStack = `'${bodyFont}', ${customBodyFontName ? 'system-ui, sans-serif' : FontPicker.genericFamily(bodyPicker.font)}`;
         const bodyWeight = bodyWeightSelect.value;
 
         const minVw = parseFloat(minViewportInput.value) || 375;
@@ -276,13 +264,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const injectedStyle = `
             .preview-root {
                 --pv-bg: ${cBg};
-                font-family: '${bodyFont}', system-ui, sans-serif;
+                font-family: ${bodyStack};
                 font-weight: ${bodyWeight};
                 background-color: ${cBg};
                 color: ${cText};
             }
             .preview-h1, .preview-h2, .preview-h3, .preview-h4 {
-                font-family: '${headingFont}', system-ui, sans-serif;
+                font-family: ${headingStack};
                 font-weight: ${headingWeight};
                 color: ${cText};
             }
@@ -357,21 +345,21 @@ document.addEventListener('DOMContentLoaded', () => {
         /* -----------------------------------------------------------------
            3. Prepare Full Export CSS Tokens Code
         ----------------------------------------------------------------- */
-        // Google Fonts import: chosen weights (+ bold for body text, used by <strong>)
-        const fontImportUrl = FontPicker.importUrl([
-            ...(customHeadingFontName ? [] : [{ name: headingFont, weights: [headingWeight] }]),
-            ...(customBodyFontName ? [] : [{ name: bodyFont, weights: [bodyWeight, 700] }])
+        // Font imports (Google Fonts / Fontshare): chosen weights (+ bold for body text, used by <strong>)
+        const fontImportUrls = FontPicker.importUrls([
+            ...(customHeadingFontName ? [] : [{ font: headingPicker.font, weights: [headingWeight] }]),
+            ...(customBodyFontName ? [] : [{ font: bodyPicker.font, weights: [bodyWeight, 700] }])
         ]);
         const localFontNote = (customHeadingFontName || customBodyFontName)
             ? '/* Police locale importée : ajoutez sa règle @font-face. */\n'
             : '';
-        const fontImport = (fontImportUrl ? `@import url('${fontImportUrl}');\n` : '') + localFontNote;
+        const fontImport = fontImportUrls.map(url => `@import url('${url}');\n`).join('') + localFontNote;
 
         const fullCssOutput = `${fontImport ? fontImport + '\n' : ''}:root {
   /* Typography Families & Weights */
-  --font-heading: '${headingFont}', system-ui, sans-serif;
+  --font-heading: ${headingStack};
   --font-weight-heading: ${headingWeight};
-  --font-body: '${bodyFont}', system-ui, sans-serif;
+  --font-body: ${bodyStack};
   --font-weight-body: ${bodyWeight};
 
   /* Realtime 5 Colors System */
@@ -441,7 +429,7 @@ small { font-size: var(--font-size-small); }`;
 
     // Event Listeners for Live Updates
     const inputs = [
-        headingFontSelect, headingWeightSelect, bodyFontSelect, bodyWeightSelect,
+        headingWeightSelect, bodyWeightSelect,
         minViewportInput, maxViewportInput, minBaseSizeInput, maxBaseSizeInput,
         minScaleRatioSelect, maxScaleRatioSelect
     ];
