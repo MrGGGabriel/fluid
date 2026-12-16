@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Typescale & Realtime Colors</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind.config.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (chargées à la demande par js/font-picker.js) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet" href="css/fluid_v1.css">
+</head>
+<body class="h-full font-sans antialiased flex flex-col overflow-hidden select-none bg-slate-950">
+
+    <!-- Top Navigation Header -->
+    <header class="h-14 border-b border-slate-800 bg-slate-900/90 px-4 flex items-center justify-between shrink-0 z-20 backdrop-blur">
+        <div class="flex items-center gap-3">
+            <div class="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-slate-100 flex items-center gap-2">
+                    Fluid
+                    <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">Typescale & Colors scheme</span>
+                </h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="export-modal-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-code text-indigo-400"></i> Voir CSS / Tokens
+            </button>
+            <button id="copy-css-quick-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition shadow-sm active:scale-95">
+                <i class="fa-regular fa-copy"></i> Copier Tokens CSS
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Split-Screen Container -->
+    <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+
+        <!-- LEFT PANEL: Controls & Hierarchy (Scrollable Sidebar) -->
+        <aside class="w-full md:w-[440px] border-r border-slate-800 bg-slate-900/50 flex flex-col h-full min-h-0 shrink-0">
+            <!-- Sidebar Navigation Tabs -->
+            <div class="flex border-b border-slate-800 bg-slate-950 p-1 gap-1 shrink-0">
+                <button data-tab="type" class="tab-btn active flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-200 bg-slate-800 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-font text-indigo-400"></i> Typographie
+                </button>
+                <button data-tab="colors" class="tab-btn flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-palette text-pink-400"></i> Couleurs (HEX)
+                </button>
+                <button data-tab="hierarchy" class="tab-btn flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-list-ol text-emerald-400"></i> Clamps (H1-Small)
+                </button>
+            </div>
+
+            <!-- Scrollable Controls Content -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-6">
+
+                <!-- TAB 1: TYPOGRAPHY CONTROLS -->
+                <div id="tab-content-type" class="space-y-5">
+                    
+                    <!-- Headings Font Settings -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-heading"></i> Police des Titres (Headings)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="col-span-2">
+                                <label for="heading-font-search" class="text-[11px] text-slate-400 mb-1 block">Famille de police <span class="text-slate-600">· Google Fonts</span></label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 pointer-events-none"></i>
+                                    <input type="text" id="heading-font-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="heading-font-results" autocomplete="off" spellcheck="false" placeholder="Rechercher une police…" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 pl-7 pr-2 text-xs text-slate-200 placeholder-slate-600 focus:border-indigo-500 focus:outline-none">
+                                    <ul id="heading-font-results" role="listbox" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-slate-900 border border-slate-700 rounded-lg shadow-2xl py-1"></ul>
+                                    <input type="hidden" id="heading-font-select" value="Plus Jakarta Sans">
+                                </div>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="text-[11px] text-slate-400 mb-1 block">Graisse (Weight)</label>
+                                <select id="heading-weight-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                                    <option value="400">400 - Normal</option>
+                                    <option value="600">600 - SemiBold</option>
+                                    <option value="700">700 - Bold</option>
+                                    <option value="800" selected>800 - ExtraBold</option>
+                                    <option value="900">900 - Black</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Local Font File Upload for Headings -->
+                        <div>
+                            <label class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+                                <span>Police locale (.ttf, .otf, .woff2)</span>
+                                <span id="heading-file-name" class="text-[10px] text-emerald-400 font-mono hidden">Importée ✓</span>
+                            </label>
+                            <input type="file" id="heading-file-input" accept=".ttf,.otf,.woff,.woff2" class="w-full text-xs text-slate-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-indigo-600/20 file:text-indigo-300 hover:file:bg-indigo-600/30 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Body Font Settings -->
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-paragraph"></i> Police du Corps (Body)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="col-span-2">
+                                <label for="body-font-search" class="text-[11px] text-slate-400 mb-1 block">Famille de police <span class="text-slate-600">· Google Fonts</span></label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 pointer-events-none"></i>
+                                    <input type="text" id="body-font-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="body-font-results" autocomplete="off" spellcheck="false" placeholder="Rechercher une police…" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 pl-7 pr-2 text-xs text-slate-200 placeholder-slate-600 focus:border-cyan-500 focus:outline-none">
+                                    <ul id="body-font-results" role="listbox" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-slate-900 border border-slate-700 rounded-lg shadow-2xl py-1"></ul>
+                                    <input type="hidden" id="body-font-select" value="Inter">
+                                </div>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="text-[11px] text-slate-400 mb-1 block">Graisse (Weight)</label>
+                                <select id="body-weight-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                                    <option value="300">300 - Light</option>
+                                    <option value="400" selected>400 - Regular</option>
+                                    <option value="500">500 - Medium</option>
+                                    <option value="600">600 - SemiBold</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Local Font File Upload for Body -->
+                        <div>
+                            <label class="text-[11px] text-slate-400 mb-1 flex items-center justify-between">
+                                <span>Police locale (.ttf, .otf, .woff2)</span>
+                                <span id="body-file-name" class="text-[10px] text-emerald-400 font-mono hidden">Importée ✓</span>
+                            </label>
+                            <input type="file" id="body-file-input" accept=".ttf,.otf,.woff,.woff2" class="w-full text-xs text-slate-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-cyan-600/20 file:text-cyan-300 hover:file:bg-cyan-600/30 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Viewport Limits -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <span class="text-xs font-semibold text-slate-300 block border-b border-slate-800 pb-1.5">
+                            Bornes de Viewport (Largeur px)
+                        </span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Min Viewport (Mobile)</label>
+                                <input type="number" id="min-viewport" value="375" step="5" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Max Viewport (Desktop)</label>
+                                <input type="number" id="max-viewport" value="1280" step="10" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Base Size Range -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <span class="text-xs font-semibold text-slate-300 block border-b border-slate-800 pb-1.5">
+                            Taille de base du texte (Base px)
+                        </span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Min Base Size (px)</label>
+                                <input type="number" id="min-base-size" value="16" step="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Max Base Size (px)</label>
+                                <input type="number" id="max-base-size" value="18" step="1" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scale Ratios (Mobile vs Desktop) -->
+                    <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                        <span class="text-xs font-semibold text-slate-300 block border-b border-slate-800 pb-1.5">
+                            Ratios d'Échelle Typographique
+                        </span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Échelle Mobile (Min)</label>
+                                <select id="min-scale-ratio" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                                    <option value="1.125">1.125 - Major Second</option>
+                                    <option value="1.200" selected>1.200 - Minor Third</option>
+                                    <option value="1.250">1.250 - Major Third</option>
+                                    <option value="1.333">1.333 - Perfect Fourth</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-400 mb-1 block">Échelle Desktop (Max)</label>
+                                <select id="max-scale-ratio" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">
+                                    <option value="1.200">1.200 - Minor Third</option>
+                                    <option value="1.250">1.250 - Major Third</option>
+                                    <option value="1.333" selected>1.333 - Perfect Fourth</option>
+                                    <option value="1.414">1.414 - Aug. Fourth</option>
+                                    <option value="1.500">1.500 - Perfect Fifth</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TAB 2: REALTIME COLORS (SWATCH + TEXT INPUT SYNCHRONIZATION) -->
+                <div id="tab-content-colors" class="space-y-5 hidden">
+                    
+                    <!-- Presets Buttons -->
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 block mb-2 uppercase tracking-wider">Thèmes Prédéfinis</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button data-preset="modern-indigo" class="preset-btn text-[10px] py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 font-medium transition text-center truncate">Indigo</button>
+                            <button data-preset="emerald-forest" class="preset-btn text-[10px] py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-emerald-500 font-medium transition text-center truncate">Émeraude</button>
+                            <button data-preset="sunset-vibes" class="preset-btn text-[10px] py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-orange-500 font-medium transition text-center truncate">Sunset</button>
+                            <button data-preset="cyberpunk" class="preset-btn text-[10px] py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-purple-500 font-medium transition text-center truncate">Cyber</button>
+                            <button data-preset="minimal-mono" class="preset-btn text-[10px] py-1.5 px-1 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-500 font-medium transition text-center truncate">Mono</button>
+                        </div>
+                    </div>
+
+                    <!-- 5 Synchronized Color Inputs -->
+                    <div class="space-y-3">
+                        <label class="text-xs font-semibold text-slate-300 block uppercase tracking-wider">Palette des 5 Couleurs Système</label>
+
+                        <!-- Primary Color -->
+                        <div class="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-200">Couleur Principale (Primary)</span>
+                                <span class="text-[10px] font-mono text-indigo-400">--color-primary</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="picker-primary" value="#4f46e5" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                                <input type="text" id="text-primary" value="#4F46E5" placeholder="#4F46E5" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono uppercase focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Secondary Color -->
+                        <div class="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-200">Couleur Secondaire (Secondary)</span>
+                                <span class="text-[10px] font-mono text-cyan-400">--color-secondary</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="picker-secondary" value="#06b6d4" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                                <input type="text" id="text-secondary" value="#06B6D4" placeholder="#06B6D4" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono uppercase focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Accent Color -->
+                        <div class="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-200">Couleur d'Accent (Accent)</span>
+                                <span class="text-[10px] font-mono text-rose-400">--color-accent</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="picker-accent" value="#f43f5e" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                                <input type="text" id="text-accent" value="#F43F5E" placeholder="#F43F5E" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono uppercase focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Text Color -->
+                        <div class="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-200">Texte (Text Color)</span>
+                                <span class="text-[10px] font-mono text-slate-400">--color-text</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="picker-text" value="#0f172a" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                                <input type="text" id="text-text" value="#0F172A" placeholder="#0F172A" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono uppercase focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Background Color -->
+                        <div class="p-3 bg-slate-900/90 border border-slate-800 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-200">Arrière-plan (Background)</span>
+                                <span class="text-[10px] font-mono text-slate-400">--color-bg</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="picker-bg" value="#f8fafc" class="w-9 h-9 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
+                                <input type="text" id="text-bg" value="#F8FAFC" placeholder="#F8FAFC" class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 font-mono uppercase focus:border-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TAB 3: HIERARCHY CLAMP FORMULAS (H1 THROUGH SMALL WITH COPY BUTTONS) -->
+                <div id="tab-content-hierarchy" class="space-y-4 hidden">
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Formules fluides calculées avec <code class="text-indigo-400">vw</code> pour l'exportation globale CSS.
+                    </p>
+
+                    <!-- Hierarchy Items List -->
+                    <div id="hierarchy-cards-container" class="space-y-3">
+                        <!-- Dynamically populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: Live Interactive Canvas (Scrollable with Viewport Toggle) -->
+        <main class="flex-1 bg-slate-950 flex flex-col h-full min-h-0 relative overflow-hidden">
+            
+            <!-- Viewport Switcher Toolbar -->
+            <div class="h-11 border-b border-slate-800 bg-slate-900/80 px-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-medium text-slate-400 mr-2">Mode de vue :</span>
+                    <button data-view="desktop" class="view-btn active px-3 py-1 text-xs font-medium rounded-md bg-slate-800 text-indigo-400 border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-desktop"></i> Desktop <span class="text-[10px] text-slate-500">(100%)</span>
+                    </button>
+                    <button data-view="tablet" class="view-btn px-3 py-1 text-xs font-medium rounded-md text-slate-400 hover:bg-slate-800 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-tablet-screen-button"></i> Tablette <span class="text-[10px] text-slate-500">(768px)</span>
+                    </button>
+                    <button data-view="mobile" class="view-btn px-3 py-1 text-xs font-medium rounded-md text-slate-400 hover:bg-slate-800 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-mobile-screen-button"></i> Mobile <span class="text-[10px] text-slate-500">(375px)</span>
+                    </button>
+                </div>
+
+                <div class="text-xs text-slate-500 font-mono hidden lg:block">
+                    Preview Frame Width: <span class="text-indigo-400 font-semibold" id="preview-width-label">100%</span>
+                </div>
+            </div>
+
+            <!-- Scrollable Preview Workspace -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 flex items-start justify-center bg-slate-950/80">
+                
+                <!-- 
+                    CONTAINER QUERY WRAPPER
+                    Uses `container-type: inline-size` so `@container` rules inside the preview react to frame width!
+                -->
+                <div id="preview-frame" 
+                     class="w-full transition-all duration-300 ease-in-out bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-slate-800 min-h-[720px]"
+                     style="container-type: inline-size; container-name: preview-container;">
+                    
+                    <!-- Dynamic Injected CSS for Preview (USES CQI FOR FLUID SCALE AT 375px) -->
+                    <style id="preview-styles"></style>
+
+                    <!-- Mock SaaS Website Template -->
+                    <div class="preview-root min-h-full flex flex-col">
+
+                        <!-- Template Header Nav -->
+                        <nav class="p-6 flex items-center justify-between border-b border-slate-200/50">
+                            <div class="flex items-center gap-2 font-bold text-lg">
+                                <div class="w-8 h-8 rounded-lg preview-bg-primary flex items-center justify-center text-white">
+                                    <i class="fa-solid fa-bolt text-sm"></i>
+                                </div>
+                                <span class="tracking-tight">AcmeApp</span>
+                            </div>
+                            <div class="hidden sm:flex items-center gap-6 text-sm font-semibold opacity-80">
+                                <a href="#">Fonctionnalités</a>
+                                <a href="#">Tarifs</a>
+                                <a href="#">Avis</a>
+                            </div>
+                            <button class="preview-btn-primary px-4 py-2 rounded-lg text-xs font-semibold shadow transition">
+                                Essai Gratuit
+                            </button>
+                        </nav>
+
+                        <!-- Hero Section -->
+                        <header class="preview-hero p-8 md:p-14 border-b">
+                            <div class="max-w-3xl space-y-5">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold preview-badge">
+                                    <i class="fa-solid fa-sparkles"></i> Solution Design System SaaS v2.0
+                                </div>
+                                <h1 class="preview-h1 font-extrabold tracking-tight leading-none">
+                                    Créez des interfaces fluides & des palettes harmonieuses.
+                                </h1>
+                                <p class="preview-lead max-w-2xl leading-relaxed">
+                                    Générez votre échelle typographique dynamique et vos variables de couleurs en direct. Basculez la vue en mobile pour observer l'adaptation instantanée.
+                                </p>
+                                <div class="pt-3 flex flex-wrap gap-3">
+                                    <button class="preview-btn-primary px-6 py-3 rounded-xl font-semibold text-sm shadow-md transition active:scale-95">
+                                        Commencer Maintenant <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+                                    </button>
+                                    <button class="preview-btn-secondary px-6 py-3 rounded-xl font-semibold text-sm border transition active:scale-95">
+                                        Démo Vidéo
+                                    </button>
+                                </div>
+                            </div>
+                        </header>
+
+                        <!-- Features Section (Responsive Grid via Container Queries) -->
+                        <section class="p-8 md:p-12 space-y-8 border-b border-slate-200/60">
+                            <div>
+                                <h2 class="preview-h2 font-bold mb-2">Fonctionnalités Clés</h2>
+                                <p class="preview-body text-slate-600">Tout ce dont vous avez besoin pour concevoir votre système de design sans effort.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="p-6 rounded-2xl border border-slate-200 bg-white/50 space-y-3 shadow-sm">
+                                    <div class="w-10 h-10 rounded-xl preview-bg-primary/10 text-indigo-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-text-height"></i>
+                                    </div>
+                                    <h3 class="preview-h3 font-semibold">Typographie Fluid</h3>
+                                    <p class="preview-body text-slate-600">Calcul automatique des échelles <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">clamp()</code> sans saut abrupt entre mobile et écran géant.</p>
+                                </div>
+
+                                <div class="p-6 rounded-2xl border border-slate-200 bg-white/50 space-y-3 shadow-sm">
+                                    <div class="w-10 h-10 rounded-xl preview-bg-secondary/10 text-cyan-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-palette"></i>
+                                    </div>
+                                    <h3 class="preview-h3 font-semibold">5 Couleurs Synchronisées</h3>
+                                    <p class="preview-body text-slate-600">Pastilles visuelles et champs texte HEX synchronisés pour une précision absolue avec vos chartes Figma.</p>
+                                </div>
+
+                                <div class="p-6 rounded-2xl border border-slate-200 bg-white/50 space-y-3 shadow-sm">
+                                    <div class="w-10 h-10 rounded-xl preview-bg-accent/10 text-rose-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-code"></i>
+                                    </div>
+                                    <h3 class="preview-h3 font-semibold">Export CSS Prêt à l'Emploi</h3>
+                                    <p class="preview-body text-slate-600">Copiez directement les variables <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">:root</code> prêtes pour Tailwind CSS ou CSS pur.</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Pricing Cards Section -->
+                        <section class="p-8 md:p-12 space-y-8 border-b border-slate-200/60">
+                            <div class="text-center max-w-xl mx-auto space-y-2">
+                                <h2 class="preview-h2 font-bold">Offres & Tarification</h2>
+                                <p class="preview-body text-slate-600">Des tarifs simples et transparents pour tous vos projets.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <!-- Starter Card -->
+                                <div class="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between space-y-6">
+                                    <div class="space-y-4">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Starter</span>
+                                        <h3 class="preview-h2 font-extrabold">0€ <span class="text-xs font-normal text-slate-500">/ mois</span></h3>
+                                        <p class="preview-body text-slate-600">Pour les projets personnels et freelances indépendants.</p>
+                                        <ul class="space-y-2 text-xs opacity-90 pt-2">
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Échelle typographique fluide</li>
+                                            <li class="flex items-center gap-2"><li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Export Tokens CSS</li>
+                                        </ul>
+                                    </div>
+                                    <button class="preview-btn-secondary w-full py-2.5 rounded-xl font-semibold text-xs border">Commencer Gratuitement</button>
+                                </div>
+
+                                <!-- Pro Card (Featured) -->
+                                <div class="p-6 rounded-2xl border-2 preview-border-primary bg-white shadow-xl flex flex-col justify-between space-y-6 relative">
+                                    <div class="absolute -top-3 right-6 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide preview-btn-primary">Populaire</div>
+                                    <div class="space-y-4">
+                                        <span class="text-xs font-bold uppercase tracking-wider preview-text-primary">Professionnel</span>
+                                        <h3 class="preview-h2 font-extrabold">29€ <span class="text-xs font-normal text-slate-500">/ mois</span></h3>
+                                        <p class="preview-body text-slate-600">Pour les équipes de design et développeurs web.</p>
+                                        <ul class="space-y-2 text-xs opacity-90 pt-2">
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Polices Google & Upload local</li>
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> 5 Couleurs HEX synchros</li>
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Presets illimités</li>
+                                        </ul>
+                                    </div>
+                                    <button class="preview-btn-primary w-full py-2.5 rounded-xl font-semibold text-xs shadow">Essai Pro 14 jours</button>
+                                </div>
+
+                                <!-- Enterprise Card -->
+                                <div class="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between space-y-6">
+                                    <div class="space-y-4">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Entreprise</span>
+                                        <h3 class="preview-h2 font-extrabold">99€ <span class="text-xs font-normal text-slate-500">/ mois</span></h3>
+                                        <p class="preview-body text-slate-600">Pour les agences et grandes structures.</p>
+                                        <ul class="space-y-2 text-xs opacity-90 pt-2">
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Tout du plan Pro</li>
+                                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> Support prioritaire 24/7</li>
+                                        </ul>
+                                    </div>
+                                    <button class="preview-btn-secondary w-full py-2.5 rounded-xl font-semibold text-xs border">Contacter l'Équipe</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Footer -->
+                        <footer class="p-8 text-center text-xs opacity-70 mt-auto border-t border-slate-200/60">
+                            Design System Studio &copy; Tout droit réservé.
+                        </footer>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Export CSS Tokens Modal -->
+    <div id="export-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-sm text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-code text-indigo-400"></i> Variables & Tokens CSS Générés
+                </h3>
+                <button id="close-modal-btn" class="text-slate-400 hover:text-slate-200 text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400">
+                Copiez les variables ci-dessous et collez-les dans votre fichier CSS principal (<code class="text-emerald-400">:root</code>).
+            </p>
+            <textarea id="modal-css-textarea" readonly class="w-full h-80 bg-slate-950 text-xs font-mono text-emerald-400 p-4 rounded-xl border border-slate-800 focus:outline-none resize-none select-all"></textarea>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="modal-copy-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 shadow">
+                    <i class="fa-regular fa-copy"></i> Copier tout le CSS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg">Texte copié dans le presse-papier !</span>
+    </div>
+
+    <!-- Application Script -->
+    <script src="js/google-fonts.js"></script>
+    <script src="js/font-picker.js"></script>
+    <script src="js/fluid_v1.js"></script>
+</body>
+</html>
