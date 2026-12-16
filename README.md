@@ -18,8 +18,8 @@ Pensé pour les graphistes, webdesigners et intégrateurs qui veulent une échel
 Aucune installation, aucun build. Ouvre `fluid_v1.html` dans un navigateur.
 
 ```bash
-git clone https://github.com/<ton-compte>/<nom-du-repo>.git
-cd <nom-du-repo>
+git clone https://github.com/MrGGGabriel/fluid.git
+cd fluid
 open fluid_v1.html   # macOS
 ```
 
