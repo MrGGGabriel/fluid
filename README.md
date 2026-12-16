@@ -15,12 +15,14 @@ Pensé pour les graphistes, webdesigners et intégrateurs qui veulent une échel
 
 ## Utilisation
 
-Aucune installation, aucun build. Ouvre `fluid_v1.html` dans un navigateur.
+Démo en ligne : https://mrgggabriel.github.io/fluid/
+
+En local : aucune installation, aucun build. Ouvre `index.html` dans un navigateur.
 
 ```bash
 git clone https://github.com/MrGGGabriel/fluid.git
 cd fluid
-open fluid_v1.html   # macOS
+open index.html       # macOS
 ```
 
 Une connexion internet est nécessaire pour Tailwind CSS (CDN), Font Awesome et Google Fonts.
@@ -42,7 +44,7 @@ h1 { font-size: var(--font-size-h1); }
 ## Structure
 
 ```
-fluid_v1.html          Interface et maquette de preview
+index.html             Interface et maquette de preview
 css/fluid_v1.css       Scrollbars
 js/fluid_v1.js         Calculs clamp(), couleurs, preview, export
 js/font-picker.js      Recherche et chargement à la volée des Google Fonts
